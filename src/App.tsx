@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState } from 'react'
-import { BookOpen, CalendarDays, Download, GraduationCap, Languages, Plus, Search, Upload, Users, X } from 'lucide-react'
+import { BookOpen, CalendarDays, Download, Languages, Plus, Search, Upload, Users, X } from 'lucide-react'
 import resources from '../content/resources.json'
 import type { Resource, TrainingSession, AgendaItem } from './types'
 import { exportSessions, importSessions, loadSessions, saveSessions } from './lib/storage'
