@@ -9,7 +9,8 @@ const KEY_RES='training-hub:custom-resources:v1', KEY_BOOK='training-hub:bookmar
 const uid=()=>crypto.randomUUID()
 const readLocal=<T,>(key:string,fallback:T):T=>{try{return JSON.parse(localStorage.getItem(key)||'null')??fallback}catch{return fallback}}
 const initialResources=()=>[...(seedResources as Resource[]),...readLocal<Resource[]>(KEY_RES,[])]
-const blankSession=():TrainingSession=>({session_id:uid(),title:'',subject:'',description:'',objectives:[''],audience:'',language:'বাংলা',date:new Date().toISOString().slice(0,10),duration:60,venue:'',agenda:[{id:uid(),title:'স্বাগত ও পরিচিতি',minutes:10,kind:'Learning'}],resource_ids:[],trainer_notes:'',updated_at:new Date().toISOString()})
+const localDate=()=>{const d=new Date();return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10)}
+const blankSession=():TrainingSession=>({session_id:uid(),title:'',subject:'',description:'',objectives:[''],audience:'',language:'বাংলা',date:localDate(),duration:60,venue:'',agenda:[{id:uid(),title:'স্বাগত ও প্রেক্ষাপট / Welcome & context',minutes:5,kind:'Learning'},{id:uid(),title:'উদ্দেশ্য ও প্রত্যাশা / Objectives',minutes:5,kind:'Discussion'},{id:uid(),title:'মূল বিষয়বস্তু / Core learning',minutes:25,kind:'Learning'},{id:uid(),title:'অনুশীলন / Practical activity',minutes:15,kind:'Activity'},{id:uid(),title:'মূল্যায়ন ও সমাপনী / Review & closing',minutes:10,kind:'Discussion'}],resource_ids:[],trainer_notes:'',updated_at:new Date().toISOString()})
 type Mode='home'|'trainer'|'learner'|'editor'|'present'
 export default function App(){
  const [installEvent,setInstallEvent]=useState<(Event & {prompt:()=>Promise<void>;userChoice:Promise<{outcome:string}>})|null>(null)
