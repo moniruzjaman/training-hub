@@ -31,4 +31,4 @@ See [AGENT_INSTRUCTIONS.md](./AGENT_INSTRUCTIONS.md) and [docs/architecture.md](
 Sessions, custom resources and bookmarks are stored in this browser. They do not sync to other devices. Export session backups before clearing browser data.
 
 ## Deployment
-No production deployment or custom domain is configured by this repository commit. Configure a hosting provider after CI passes and verify the deployed PWA over HTTPS.
+The repository is connected to Vercel and the current main-branch build is deployed at [training-hub-krishi-ai-team.vercel.app](https://training-hub-krishi-ai-team.vercel.app). No custom domain is configured yet. The latest Vercel build completed successfully; verify install/offline behaviour on target phones before relying on it in a live session.
