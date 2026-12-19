@@ -23,9 +23,12 @@ export default function App(){
  const [sharedPayload]=useState<SharedPayload|null>(readSharedPayload)
  const [mode,setMode]=useState<Mode>(sharedPayload?'present':'home'),[sessions,setSessions]=useState<TrainingSession[]>(loadSessions),[session,setSession]=useState<TrainingSession>(sharedPayload?.session??blankSession())
  const [resources,setResources]=useState<Resource[]>(()=>[...initialResources(),...(sharedPayload?.resources??[])]),[query,setQuery]=useState(''),[subject,setSubject]=useState('All'),[type,setType]=useState('All')
- const [lang,setLang]=useState<'bn'|'en'>('bn'),[saved,setSaved]=useState<string[]>(()=>readLocal(KEY_BOOK,[])),[showAdd,setShowAdd]=useState(false)
+ const [lang,setLang]=useState<'bn'|'en'>('bn'),[saved,setSaved]=useState<string[]>(()=>readLocal(KEY_BOOK,[])),[showAdd,setShowAdd]=useState(false),[showQr,setShowQr]=useState(false),[activeAgenda,setActiveAgenda]=useState(0),[isFullscreen,setIsFullscreen]=useState(false)
  const [newResource,setNewResource]=useState({title:'',url:'',subject:'',type:'Guide',summary:'',language:'Bengali and English'})
- const fileRef=useRef<HTMLInputElement>(null), attachmentRef=useRef<HTMLInputElement>(null)
+ const fileRef=useRef<HTMLInputElement>(null), attachmentRef=useRef<HTMLInputElement>(null), presentationRef=useRef<HTMLElement>(null)
+ useEffect(()=>{const onChange=()=>setIsFullscreen(Boolean(document.fullscreenElement));document.addEventListener('fullscreenchange',onChange);return()=>document.removeEventListener('fullscreenchange',onChange)},[])
+ useEffect(()=>{setActiveAgenda(0)},[session.session_id])
+ const toggleFullscreen=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await presentationRef.current?.requestFullscreen()}catch{alert('Full-screen mode is not available in this browser.')}}
  const t=(bn:string,en:string)=>lang==='bn'?bn:en
  const persist=(next:TrainingSession[])=>{setSessions(next);saveSessions(next)}
  const update=(patch:Partial<TrainingSession>)=>setSession(s=>({...s,...patch,updated_at:new Date().toISOString()}))
@@ -39,6 +42,7 @@ export default function App(){
  const importFile=async(file?:File)=>{if(!file)return;try{persist(await importSessions(file))}catch{alert('Could not import this backup file.')}}
  const addAttachments=async(files:FileList|null)=>{if(!files?.length)return;const accepted:File[]=[];for(const file of Array.from(files)){const name=file.name.toLowerCase();if(!name.endsWith('.pdf')&&!name.endsWith('.pptx')){alert(file.name+': only PDF and PowerPoint (.pptx) files are supported. Save legacy .ppt files as .pptx first.');continue}if(file.size>25*1024*1024){alert(file.name+': maximum file size is 25 MB.');continue}accepted.push(file)}try{const added=[];for(const file of accepted)added.push(await saveAttachment(file));update({attachments:[...(session.attachments??[]),...added]})}catch{alert('Could not save the file. Check available device storage.')}if(attachmentRef.current)attachmentRef.current.value=''}
  const removeAttachment=async(id:string)=>{try{await deleteAttachment(id)}catch{}update({attachments:(session.attachments??[]).filter(a=>a.id!==id)})}
+ const sessionShareUrl=()=>{const publicCopy={...session,trainer_notes:'',attachments:(session.attachments??[]).map(({id,name,type,size})=>({id,name,type,size}))};const payload={schema:1,session:publicCopy,resources:session.resource_ids.map(resourceById).filter(Boolean)};return window.location.origin+window.location.pathname+'#session='+encodeURIComponent(JSON.stringify(payload))}
  const printSession=()=>window.print()
  const shareSession=async()=>{const url=sessionShareUrl();try{await navigator.clipboard.writeText(url);alert('Session link copied. Trainer notes are not included.')}catch{window.prompt('Copy this session link. Trainer notes are not included:',url)}}
  const resourceById=(id:string)=>resources.find(r=>r.id===id)
