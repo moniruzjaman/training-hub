@@ -1,0 +1,9 @@
+[
+ {"id":"communication","name":"Communication","name_bn":"যোগাযোগ","description":"Communication, listening and presentation skills."},
+ {"id":"digital-skills","name":"Digital skills","name_bn":"ডিজিটাল দক্ষতা","description":"Digital literacy and practical technology."},
+ {"id":"leadership","name":"Leadership and management","name_bn":"নেতৃত্ব ও ব্যবস্থাপনা","description":"Leadership, teamwork and management."},
+ {"id":"public-service","name":"Public service","name_bn":"জনসেবা","description":"Administration and service delivery."},
+ {"id":"agriculture","name":"Agriculture and horticulture","name_bn":"কৃষি ও উদ্যানতত্ত্ব","description":"An initial specialist collection; the platform remains open to every subject."},
+ {"id":"entrepreneurship","name":"Entrepreneurship","name_bn":"উদ্যোক্তা উন্নয়ন","description":"Enterprise and financial literacy."},
+ {"id":"health-safety","name":"Health and safety","name_bn":"স্বাস্থ্য ও নিরাপত্তা","description":"General safety and wellbeing education."}
+]
