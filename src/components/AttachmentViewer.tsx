@@ -9,6 +9,7 @@ export default function AttachmentViewer({ attachment }: { attachment: UploadedA
   const [error, setError] = useState('')
   const [slide, setSlide] = useState(0)
   const [slideCount, setSlideCount] = useState(0)
+  const [fileUrl, setFileUrl] = useState<string | null>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const rendererRef = useRef<PptxRenderer | null>(null)
   const pdfUrl = useRef<string | null>(null)
@@ -26,8 +27,10 @@ export default function AttachmentViewer({ attachment }: { attachment: UploadedA
   useEffect(() => {
     if (!file) return
     if (attachment.name.toLowerCase().endsWith('.pdf')) {
-      pdfUrl.current = URL.createObjectURL(file)
-      return () => { if (pdfUrl.current) URL.revokeObjectURL(pdfUrl.current); pdfUrl.current = null }
+      const url = URL.createObjectURL(file)
+      pdfUrl.current = url
+      setFileUrl(url)
+      return () => { URL.revokeObjectURL(url); pdfUrl.current = null; setFileUrl(null) }
     }
     let active = true
     const render = async () => {
@@ -56,8 +59,8 @@ export default function AttachmentViewer({ attachment }: { attachment: UploadedA
     {missing ? <p className="muted">This file is stored on the trainer's device and is not included in this participant link. Ask the trainer for a shared file URL.</p>
       : !file ? <p>Loading attachment…</p>
       : attachment.name.toLowerCase().endsWith('.pdf')
-        ? <iframe className="pdf-frame" src={pdfUrl.current ?? undefined} title={attachment.name} />
+        ? <iframe className="pdf-frame" src={fileUrl ?? undefined} title={attachment.name} />
         : <><canvas ref={canvasRef} className="pptx-canvas" /><div className="slide-controls"><button className="secondary" disabled={slide===0} onClick={()=>goTo(slide-1)}>Previous</button><span>Slide {slide+1} of {slideCount || '…'}</span><button className="secondary" disabled={slide>=slideCount-1} onClick={()=>goTo(slide+1)}>Next</button></div>{error&&<p className="muted">{error}</p>}</>}
-    {file&&<a className="text-link" href={URL.createObjectURL(file)} download={file.name}>Download original file</a>}
+    {file&&<a className="text-link" href={fileUrl ?? undefined} download={file.name}>Download original file</a>}
   </section>
 }
