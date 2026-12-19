@@ -11,6 +11,8 @@ const initialResources=()=>[...(seedResources as Resource[]),...readLocal<Resour
 const blankSession=():TrainingSession=>({session_id:uid(),title:'',subject:'',description:'',objectives:[''],audience:'',language:'বাংলা',date:new Date().toISOString().slice(0,10),duration:60,venue:'',agenda:[{id:uid(),title:'স্বাগত ও পরিচিতি',minutes:10,kind:'Learning'}],resource_ids:[],trainer_notes:'',updated_at:new Date().toISOString()})
 type Mode='home'|'trainer'|'learner'|'editor'|'present'
 export default function App(){
+ const [installEvent,setInstallEvent]=useState<(Event & {prompt:()=>Promise<void>;userChoice:Promise<{outcome:string}>})|null>(null)
+ useEffect(()=>{const handler=(event:Event)=>{event.preventDefault();setInstallEvent(event as Event & {prompt:()=>Promise<void>;userChoice:Promise<{outcome:string}>})};window.addEventListener('beforeinstallprompt',handler);return()=>window.removeEventListener('beforeinstallprompt',handler)},[])
  const [mode,setMode]=useState<Mode>('home'),[sessions,setSessions]=useState<TrainingSession[]>(loadSessions),[session,setSession]=useState<TrainingSession>(blankSession)
  const [resources,setResources]=useState<Resource[]>(initialResources),[query,setQuery]=useState(''),[subject,setSubject]=useState('All'),[type,setType]=useState('All')
  const [lang,setLang]=useState<'bn'|'en'>('bn'),[saved,setSaved]=useState<string[]>(()=>readLocal(KEY_BOOK,[])),[showAdd,setShowAdd]=useState(false)
