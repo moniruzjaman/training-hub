@@ -26,11 +26,10 @@ export default function AttachmentViewer({ attachment }: { attachment: UploadedA
 
   useEffect(() => {
     if (!file) return
+    const url = URL.createObjectURL(file)
+    setFileUrl(url)
     if (attachment.name.toLowerCase().endsWith('.pdf')) {
-      const url = URL.createObjectURL(file)
-      pdfUrl.current = url
-      setFileUrl(url)
-      return () => { URL.revokeObjectURL(url); pdfUrl.current = null; setFileUrl(null) }
+      return () => { URL.revokeObjectURL(url); setFileUrl(null) }
     }
     let active = true
     const render = async () => {
@@ -44,7 +43,7 @@ export default function AttachmentViewer({ attachment }: { attachment: UploadedA
       } catch (e) { setError(e instanceof Error ? e.message : 'Could not render this PowerPoint file.') }
     }
     render()
-    return () => { active = false; rendererRef.current?.destroy(); rendererRef.current = null }
+    return () => { active = false; rendererRef.current?.destroy(); rendererRef.current = null; URL.revokeObjectURL(url); setFileUrl(null) }
   }, [file, attachment.name])
 
   const goTo = async (next: number) => {
