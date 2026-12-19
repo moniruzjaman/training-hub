@@ -3,6 +3,7 @@ import { BookOpen, CalendarDays, Download, Languages, Plus, Search, Upload, User
 import seedResources from '../content/resources.json'
 import type { Resource, TrainingSession, AgendaItem } from './types'
 import { exportSessions, importSessions, loadSessions, saveSessions } from './lib/storage'
+import { filterResources } from './lib/search'
 
 const KEY_RES='training-hub:custom-resources:v1', KEY_BOOK='training-hub:bookmarks:v1'
 const uid=()=>crypto.randomUUID()
@@ -21,7 +22,7 @@ export default function App(){
  const t=(bn:string,en:string)=>lang==='bn'?bn:en
  const persist=(next:TrainingSession[])=>{setSessions(next);saveSessions(next)}
  const update=(patch:Partial<TrainingSession>)=>setSession(s=>({...s,...patch,updated_at:new Date().toISOString()}))
- const results=useMemo(()=>resources.filter(r=>{const hay=[r.title,r.title_bn,r.summary,r.summary_bn,r.subject,...r.topics,...r.keywords].join(' ').toLocaleLowerCase();return(!query||hay.includes(query.toLocaleLowerCase()))&&(subject==='All'||r.subject===subject)&&(type==='All'||r.content_type===type)}),[resources,query,subject,type])
+ const results=useMemo(()=>filterResources(resources,query,subject,type),[resources,query,subject,type])
  const save=()=>{if(!session.title.trim())return alert(t('সেশনের শিরোনাম লিখুন।','Please enter a session title.'));persist([session,...sessions.filter(s=>s.session_id!==session.session_id)]);setMode('trainer')}
  const addAgenda=()=>update({agenda:[...session.agenda,{id:uid(),title:'',minutes:10,kind:'Activity'}]})
  const patchAgenda=(id:string,p:Partial<AgendaItem>)=>update({agenda:session.agenda.map(a=>a.id===id?{...a,...p}:a)})
