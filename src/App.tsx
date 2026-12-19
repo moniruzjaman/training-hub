@@ -17,7 +17,8 @@ type Mode='home'|'trainer'|'learner'|'editor'|'present'
 export default function App(){
  const [installEvent,setInstallEvent]=useState<(Event & {prompt:()=>Promise<void>;userChoice:Promise<{outcome:string}>})|null>(null)
  useEffect(()=>{const handler=(event:Event)=>{event.preventDefault();setInstallEvent(event as Event & {prompt:()=>Promise<void>;userChoice:Promise<{outcome:string}>})};window.addEventListener('beforeinstallprompt',handler);return()=>window.removeEventListener('beforeinstallprompt',handler)},[])
- const [mode,setMode]=useState<Mode>('home'),[sessions,setSessions]=useState<TrainingSession[]>(loadSessions),[session,setSession]=useState<TrainingSession>(sharedPayload?.session??blankSession())
+ const [sharedPayload]=useState<SharedPayload|null>(readSharedPayload)
+ const [mode,setMode]=useState<Mode>(sharedPayload?'present':'home'),[sessions,setSessions]=useState<TrainingSession[]>(loadSessions),[session,setSession]=useState<TrainingSession>(sharedPayload?.session??blankSession())
  const [resources,setResources]=useState<Resource[]>(()=>[...initialResources(),...(sharedPayload?.resources??[])]),[query,setQuery]=useState(''),[subject,setSubject]=useState('All'),[type,setType]=useState('All')
  const [lang,setLang]=useState<'bn'|'en'>('bn'),[saved,setSaved]=useState<string[]>(()=>readLocal(KEY_BOOK,[])),[showAdd,setShowAdd]=useState(false)
  const [newResource,setNewResource]=useState({title:'',url:'',subject:'',type:'Guide',summary:'',language:'Bengali and English'})
