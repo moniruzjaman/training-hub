@@ -22,7 +22,7 @@ See [AGENT_INSTRUCTIONS.md](./AGENT_INSTRUCTIONS.md) and [docs/architecture.md](
 ## Current capabilities
 - Create and edit sessions for any subject, with objectives and editable agendas.
 - Attach resources from the catalogue and open Trainer Presentation View.
-- Print a session handout or export a share copy (private trainer notes are excluded from the share copy).
+- Print a session handout or copy a participant-ready session URL; private trainer notes are excluded.
 - Add URL-based resources locally; they are labelled **User provided**, not verified.
 - Search indexed resources in Bengali and English, filter by subject/type, and bookmark locally.
 - Installable PWA shell with service-worker caching of the app entry, manifest and icon. External learning materials are not guaranteed offline.
