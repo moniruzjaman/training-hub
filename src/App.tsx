@@ -28,6 +28,7 @@ import {
   saveSessions,
 } from "./lib/storage";
 import { filterResources } from "./lib/search";
+import { formatFileSize } from "./lib/format";
 import {
   saveAttachment,
   deleteAttachment,
@@ -806,7 +807,7 @@ export default function App() {
                     <span>
                       <b>{a.name}</b>
                       <small>
-                        {(a.size / 1024 / 1024).toFixed(1)} MB ·{" "}
+                        {formatFileSize(a.size)} ·{" "}
                         {a.processed_by === "python"
                           ? `Processed by Python service · ${a.slide_count ?? "?"} slides`
                           : "Stored on this device"}

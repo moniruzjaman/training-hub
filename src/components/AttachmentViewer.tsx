@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { loadAttachment, loadPythonAttachmentMeta, slideImageUrl, attachmentDownloadUrl, type PythonAttachmentMeta } from '../lib/attachments'
+import { formatFileSize } from '../lib/format'
 import type { UploadedAttachment } from '../types'
 import { PptxRenderer } from 'pptx-browser'
 
@@ -121,7 +122,7 @@ function LocalAttachment({ attachment }: { attachment: UploadedAttachment }) {
 
 export default function AttachmentViewer({ attachment }: { attachment: UploadedAttachment }) {
   return <section className="attachment-viewer">
-    <div className="attachment-heading"><b>{attachment.name}</b><span>{(attachment.size / 1024 / 1024).toFixed(1)} MB</span></div>
+    <div className="attachment-heading"><b>{attachment.name}</b><span>{formatFileSize(attachment.size)}</span></div>
     {attachment.processed_by === 'python'
       ? <PythonSlides attachment={attachment} />
       : <LocalAttachment attachment={attachment} />}
