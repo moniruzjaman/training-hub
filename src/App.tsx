@@ -37,7 +37,7 @@ import {
   deleteAttachmentViaPython,
 } from "./lib/attachments";
 import AttachmentViewer from "./components/AttachmentViewer";
-import { QRCodeSVG } from "qrcode.react";
+import SafeQr from "./components/SafeQr";
 
 const KEY_RES = "training-hub:custom-resources:v1",
   KEY_BOOK = "training-hub:bookmarks:v1";
@@ -151,7 +151,9 @@ export default function App() {
     window.addEventListener("beforeinstallprompt", handler);
     return () => window.removeEventListener("beforeinstallprompt", handler);
   }, []);
-  const [sharedPayload] = useState<SharedPayload | null>(readSharedPayload);
+  const [sharedPayload, setSharedPayload] = useState<SharedPayload | null>(
+    readSharedPayload,
+  );
   const [mode, setMode] = useState<Mode>(sharedPayload ? "present" : "home"),
     [sessions, setSessions] = useState<TrainingSession[]>(loadSessions),
     [session, setSession] = useState<TrainingSession>(
@@ -164,6 +166,20 @@ export default function App() {
     [query, setQuery] = useState(""),
     [subject, setSubject] = useState("All"),
     [type, setType] = useState("All");
+  // Opening a session share link while the app is already loaded only changes
+  // the URL hash; re-read the payload so present mode updates without a reload.
+  useEffect(() => {
+    const onHashChange = () => {
+      const next = readSharedPayload();
+      setSharedPayload(next);
+      if (next) {
+        setSession(next.session);
+        setMode("present");
+      }
+    };
+    window.addEventListener("hashchange", onHashChange);
+    return () => window.removeEventListener("hashchange", onHashChange);
+  }, []);
   const [lang, setLang] = useState<"bn" | "en">("bn"),
     [saved, setSaved] = useState<string[]>(() => readLocal(KEY_BOOK, [])),
     [showAdd, setShowAdd] = useState(false),
@@ -1000,11 +1016,23 @@ export default function App() {
                       outline and shared resources.
                     </p>
                     <div className="qr-code">
-                      <QRCodeSVG
+                      <SafeQr
                         value={sessionShareUrl()}
                         size={240}
-                        level="M"
-                        includeMargin
+                        fallback={
+                          <div className="qr-too-long">
+                            <p>
+                              This session link is too long for a QR code.
+                              Use the participant link below instead.
+                            </p>
+                            <button
+                              className="secondary"
+                              onClick={shareSession}
+                            >
+                              Copy participant link
+                            </button>
+                          </div>
+                        }
                       />
                     </div>
                     <b>{session.title}</b>
