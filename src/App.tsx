@@ -942,6 +942,7 @@ export default function App() {
                     {sharedPayload.lessons.map((lesson) => (
                       <section className="shared-lesson" key={lesson.id}>
                         <h3>{lesson.title}</h3>
+                        <button className="secondary no-print" onClick={() => { if (!("speechSynthesis" in window)) { alert("Read-aloud is not supported by this browser."); return; } const speech = new SpeechSynthesisUtterance([lesson.title, lesson.summary, lesson.body, ...lesson.takeaways, lesson.activity].filter(Boolean).join(". ")); speech.lang = lesson.language === "bn" ? "bn-BD" : "en-US"; window.speechSynthesis.cancel(); window.speechSynthesis.speak(speech); }}>Listen to lesson</button>
                         {lesson.summary && <p>{lesson.summary}</p>}
                         <h4>{t("শেখার বিষয়বস্তু", "Lesson content")}</h4>
                         <p className="lesson-body">{lesson.body}</p>
