@@ -19,9 +19,10 @@ const blank = (sessionId: string): Lesson => ({
   answerIndex: 0, explanation: "", sourceTitle: "", sourceUrl: "", updatedAt: new Date().toISOString()
 });
 
-export default function LessonStudio({ sessionId, sessionTitle, onBack, onAttach }: {
-  sessionId: string; sessionTitle: string; onBack: () => void; onAttach: (id: string) => void;
+export default function LessonStudio({ sessionId, sessionTitle, uiLanguage, onBack, onAttach }: {
+  sessionId: string; sessionTitle: string; uiLanguage: "bn" | "en"; onBack: () => void; onAttach: (id: string) => void;
 }) {
+  const t = (bn: string, en: string) => uiLanguage === "bn" ? bn : en;
   const [lessons, setLessons] = useState<Lesson[]>(readLessons);
   const [lesson, setLesson] = useState<Lesson>(() => blank(sessionId));
   const [selected, setSelected] = useState<string | null>(null);
@@ -76,9 +77,9 @@ export default function LessonStudio({ sessionId, sessionTitle, onBack, onAttach
             <span className="eyebrow">LESSON · {view.language === "bn" ? "বাংলা" : "ENGLISH"}</span>
             <h2>{view.title}</h2><p>{view.summary}</p>
             <h3>Learning outcomes</h3><ul>{view.outcomes.filter(Boolean).map((x,i)=><li key={i}>{x}</li>)}</ul>
-            <h3>Understand</h3><p className="lesson-body">{view.body}</p>
+            <h3>{t("বুঝে নিন", "Understand")}</h3><p className="lesson-body">{view.body}</p>
             {view.takeaways.some(Boolean) && <><h3>Key takeaways</h3><ul className="takeaway-list">{view.takeaways.filter(Boolean).map((x,i)=><li key={i}>{x}</li>)}</ul></>}
-            {view.activity && <><h3>Practise</h3><div className="lesson-callout">{view.activity}</div></>}
+            {view.activity && <><h3>{t("অনুশীলন", "Practise")}</h3><div className="lesson-callout">{view.activity}</div></>}
             {view.question && <div className="knowledge-check"><h3>Knowledge check</h3><b>{view.question}</b>{view.choices.map((choice,i)=>choice && <label key={i} className="quiz-choice"><input type="radio" name="lesson-answer" checked={answer===i} onChange={()=>{setAnswer(i);setShowFeedback(false);}}/>{choice}</label>)}<button className="secondary" disabled={answer===null} onClick={()=>setShowFeedback(true)}>Check answer</button>{showFeedback && <p className={answer===view.answerIndex ? "quiz-correct" : "quiz-incorrect"}>{answer===view.answerIndex ? "Correct. " : "Not quite. "}{view.explanation}</p>}</div>}
             {(view.sourceTitle || view.sourceUrl) && <div className="lesson-source"><h3>Source / reference</h3>{view.sourceTitle}{view.sourceUrl && <p><a href={view.sourceUrl} target="_blank" rel="noreferrer">{view.sourceUrl}</a></p>}<small>Source has not been independently verified by Training Hub.</small></div>}
           </article>
@@ -97,12 +98,12 @@ export default function LessonStudio({ sessionId, sessionTitle, onBack, onAttach
             <label>Question<input value={lesson.question} onChange={e=>patch({question:e.target.value})}/></label>
             {lesson.choices.map((choice,i)=><label key={i}>Option {i+1}<input value={choice} onChange={e=>patch({choices:lesson.choices.map((v,j)=>i===j?e.target.value:v)})}/></label>)}
             <label>Correct answer<select value={lesson.answerIndex} onChange={e=>patch({answerIndex:Number(e.target.value)})}>{lesson.choices.map((_,i)=><option value={i} key={i}>Option {i+1}</option>)}</select></label>
-            <label>Explanation<input value={lesson.explanation} onChange={e=>patch({explanation:e.target.value})}/></label>
+            <label>{t("ব্যাখ্যা", "Explanation")}<input value={lesson.explanation} onChange={e=>patch({explanation:e.target.value})}/></label>
           </div>
           <h3>Source details (optional)</h3>
           <label>Source title<input value={lesson.sourceTitle} onChange={e=>patch({sourceTitle:e.target.value})}/></label>
           <label>Source URL<input type="url" value={lesson.sourceUrl} onChange={e=>patch({sourceUrl:e.target.value})} placeholder="https://..."/></label>
-          <div className="inline-actions"><button className="primary" onClick={save}><Save size={16}/> Save lesson</button><button className="secondary" onClick={onBack}>Finish</button></div>
+          <div className="inline-actions"><button className="primary" onClick={save}><Save size={16}/> Save lesson</button><button className="secondary" onClick={onBack}>{t("শেষ করুন", "Finish")}</button></div>
           <p className="muted">Draft lessons are stored only in this browser. Adding a source does not automatically mark it as verified.</p>
         </>}
       </div>
