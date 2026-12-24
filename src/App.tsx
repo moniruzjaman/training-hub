@@ -38,6 +38,7 @@ import {
 } from "./lib/attachments";
 import AttachmentViewer from "./components/AttachmentViewer";
 import SafeQr from "./components/SafeQr";
+import LessonStudio from "./components/LessonStudio";
 
 const KEY_RES = "training-hub:custom-resources:v1",
   KEY_BOOK = "training-hub:bookmarks:v1";
@@ -49,10 +50,16 @@ const readLocal = <T,>(key: string, fallback: T): T => {
     return fallback;
   }
 };
+type SharedLesson = {
+  id: string; title: string; summary: string; language: string; outcomes: string[];
+  body: string; takeaways: string[]; activity: string; question: string;
+  choices: string[]; answerIndex: number; explanation: string; sourceTitle: string; sourceUrl: string;
+};
 type SharedPayload = {
   schema: 1;
   session: TrainingSession;
   resources: Resource[];
+  lessons: SharedLesson[];
 };
 const readSharedPayload = (): SharedPayload | null => {
   try {
@@ -66,6 +73,7 @@ const readSharedPayload = (): SharedPayload | null => {
       schema: 1,
       session: { ...p.session, trainer_notes: "" },
       resources: Array.isArray(p.resources) ? p.resources : [],
+      lessons: Array.isArray(p.lessons) ? p.lessons : [],
     };
   } catch {
     return null;
@@ -129,7 +137,7 @@ const blankSession = (): TrainingSession => ({
   trainer_notes: "",
   updated_at: new Date().toISOString(),
 });
-type Mode = "home" | "trainer" | "learner" | "editor" | "present";
+type Mode = "home" | "trainer" | "learner" | "editor" | "present" | "lesson";
 export default function App() {
   const [installEvent, setInstallEvent] = useState<
     | (Event & {
@@ -378,10 +386,12 @@ export default function App() {
         }),
       ),
     };
+    const storedLessons = readLocal<SharedLesson[]>("training-hub:lessons:v1", []);
     const payload = {
       schema: 1,
       session: publicCopy,
       resources: session.resource_ids.map(resourceById).filter(Boolean),
+      lessons: storedLessons.filter((lesson) => (session.lesson_ids ?? []).includes(lesson.id)),
     };
     return (
       window.location.origin +
@@ -659,10 +669,20 @@ export default function App() {
                   )}
                 </p>
               </div>
-              <button className="primary" onClick={save}>
-                Save session
-              </button>
+              <div className="inline-actions">
+                <button className="secondary" onClick={() => setMode("lesson")}>
+                  <BookOpen size={16} /> Build lesson ({session.lesson_ids?.length ?? 0})
+                </button>
+                <button className="primary" onClick={save}>Save session</button>
+              </div>
             </div>
+            <section className="lesson-launch panel">
+              <div>
+                <h2>Lesson builder</h2>
+                <p className="muted">Create structured learning content with outcomes, key takeaways, practical activities, a knowledge check, source details and browser read-aloud.</p>
+              </div>
+              <button className="secondary" onClick={() => setMode("lesson")}><BookOpen size={16}/> Open Lesson Studio</button>
+            </section>
             <section className="editor-grid">
               <div className="panel">
                 <h2>{t("সেশনের বিবরণ", "Session details")}</h2>
@@ -842,6 +862,15 @@ export default function App() {
             </section>
           </>
         )}
+        {mode === "lesson" && (
+          <LessonStudio
+            uiLanguage={lang}
+            sessionId={session.session_id}
+            sessionTitle={session.title}
+            onBack={() => setMode("editor")}
+            onAttach={(id) => update({ lesson_ids: [...new Set([...(session.lesson_ids ?? []), id])] })}
+          />
+        )}
         {mode === "present" && (
           <>
             <div className="page-head no-print">
@@ -908,6 +937,27 @@ export default function App() {
                     <li key={i}>{o}</li>
                   ))}
                 </ul>
+                {sharedPayload?.lessons?.length ? (
+                  <>
+                    <h2>{t("পাঠ ও শেখার উপকরণ", "Lessons and learning materials")}</h2>
+                    {sharedPayload.lessons.map((lesson) => (
+                      <section className="shared-lesson" key={lesson.id}>
+                        <h3>{lesson.title}</h3>
+                        <button className="secondary no-print" onClick={() => { if (!("speechSynthesis" in window)) { alert("Read-aloud is not supported by this browser."); return; } const speech = new SpeechSynthesisUtterance([lesson.title, lesson.summary, lesson.body, ...lesson.takeaways, lesson.activity].filter(Boolean).join(". ")); speech.lang = lesson.language === "bn" ? "bn-BD" : "en-US"; window.speechSynthesis.cancel(); window.speechSynthesis.speak(speech); }}>Listen to lesson</button>
+                        {lesson.summary && <p>{lesson.summary}</p>}
+                        <h4>{t("শেখার বিষয়বস্তু", "Lesson content")}</h4>
+                        <p className="lesson-body">{lesson.body}</p>
+                        {lesson.takeaways.filter(Boolean).length > 0 && <>
+                          <h4>{t("মূল শিক্ষা", "Key takeaways")}</h4>
+                          <ul>{lesson.takeaways.filter(Boolean).map((item, i) => <li key={i}>{item}</li>)}</ul>
+                        </>}
+                        {lesson.activity && <><h4>{t("অনুশীলন", "Practice activity")}</h4><p>{lesson.activity}</p></>}
+                        {lesson.question && <><h4>{t("জ্ঞান যাচাই", "Knowledge check")}</h4><p><b>{lesson.question}</b></p><ol>{lesson.choices.filter(Boolean).map((choice, i) => <li key={i}>{choice}</li>)}</ol><small>{t("প্রশিক্ষকের ব্যাখ্যা", "Trainer explanation")}: {lesson.explanation}</small></>}
+                        {(lesson.sourceTitle || lesson.sourceUrl) && <p className="muted">{lesson.sourceTitle} {lesson.sourceUrl && <a href={lesson.sourceUrl} target="_blank" rel="noreferrer">{lesson.sourceUrl}</a>}</p>}
+                      </section>
+                    ))}
+                  </>
+                ) : null}
                 <h2>{t("আলোচ্যসূচি", "Session agenda")}</h2>
                 <ol className="presenter-agenda">
                   {session.agenda.map((a, i) => (

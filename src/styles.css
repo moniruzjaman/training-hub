@@ -986,3 +986,47 @@ footer {
     display: none;
   }
 }
+
+
+/* Training Hub 2.0 — lesson authoring and reading */
+.lesson-launch{display:flex;align-items:center;justify-content:space-between;gap:18px;margin:0 0 18px}
+.lesson-launch h2{margin:0 0 6px}
+.lesson-launch p{margin:0;max-width:680px;line-height:1.6}
+.lesson-layout{display:grid;grid-template-columns:minmax(220px, .72fr) minmax(0, 1.8fr);gap:16px;align-items:start}
+.lesson-list-panel h2{display:flex;align-items:center;gap:8px}
+.lesson-list-item{display:block;width:100%;text-align:left;padding:12px;margin:8px 0;border:1px solid #e4ebe5;border-radius:10px;background:#fff;color:#234b38;cursor:pointer}
+.lesson-list-item.active{border-color:#70a384;background:#f0f8f2}
+.lesson-list-item b,.lesson-list-item small{display:block}
+.lesson-list-item small{margin-top:5px;color:#7c8b81;font-size:11px}
+.lesson-editor-panel label{display:block;margin:13px 0;font-size:12px;font-weight:650;color:#4b6255}
+.lesson-editor-panel input:not([type=radio]),.lesson-editor-panel textarea,.lesson-editor-panel select{display:block;width:100%;margin-top:7px;padding:11px;border:1px solid #dce5de;border-radius:9px;background:#fff;color:#203c30;font:inherit}
+.lesson-editor-panel textarea{min-height:78px;resize:vertical}
+.lesson-editor-panel .lesson-content-input{min-height:190px}
+.lesson-editor-panel label small{display:block;color:#87948b;font-weight:400;margin-top:3px}
+.lesson-editor-panel h2{margin:0 0 12px}
+.lesson-editor-panel h3{margin:22px 0 8px;font-size:15px}
+.lesson-view-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.lesson-reader{max-width:760px;margin:0 auto 24px;line-height:1.8}
+.lesson-reader h2{font-size:clamp(25px,4vw,36px);line-height:1.3;margin:10px 0}
+.lesson-reader h3{margin-top:26px}
+.lesson-reader p,.lesson-reader li{color:#405d4c;white-space:pre-wrap}
+.lesson-reader .lesson-body{font-size:16px;line-height:1.9}
+.takeaway-list li{padding:5px 0}
+.lesson-callout{padding:16px;border-left:4px solid #28744f;background:#f1f7f2;border-radius:8px;white-space:pre-wrap}
+.knowledge-check,.lesson-source{margin-top:24px;padding:16px;border:1px solid #e4ebe5;border-radius:12px}
+.quiz-choice{display:flex!important;align-items:center;gap:9px;padding:8px 10px;border:1px solid #e7ede8;border-radius:8px;margin:8px 0!important;font-weight:400!important}
+.quiz-correct{color:#216a47!important;font-weight:650}
+.quiz-incorrect{color:#9b5146!important;font-weight:650}
+.lesson-source a{overflow-wrap:anywhere;color:#226747}
+.lesson-source small{color:#8a7660}
+.knowledge-check-editor{padding:14px;border:1px solid #e6ece7;border-radius:12px;margin:18px 0}
+.knowledge-check-editor h3{margin:0 0 12px}
+@media(max-width:720px){.lesson-layout{grid-template-columns:1fr}.lesson-launch{align-items:flex-start;flex-direction:column}.lesson-launch button{width:100%;justify-content:center}.lesson-view-actions{justify-content:flex-start}.lesson-reader{font-size:15px}}
+@media print{.lesson-list-panel,.lesson-view-actions,.lesson-launch,.lesson-editor-panel>button{display:none!important}.lesson-layout{display:block}.lesson-editor-panel{border:0;padding:0}.lesson-reader{max-width:none}}
+
+
+.shared-lesson{padding:18px;margin:14px 0;border:1px solid #e1e9e2;border-radius:12px;background:#fbfdfb}
+.shared-lesson h3{margin:4px 0 8px}
+.shared-lesson h4{margin:18px 0 6px;color:#315b43}
+.shared-lesson .lesson-body{white-space:pre-wrap;line-height:1.8}
+.shared-lesson a{overflow-wrap:anywhere}

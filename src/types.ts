@@ -16,5 +16,5 @@ export type UploadedAttachment = {
 export type TrainingSession = {
   session_id: string; title: string; subject: string; description: string; objectives: string[];
   audience: string; language: string; date: string; duration: number; venue: string;
-  agenda: AgendaItem[]; resource_ids: string[]; attachments?: UploadedAttachment[]; trainer_notes: string; updated_at: string;
+  agenda: AgendaItem[]; resource_ids: string[]; lesson_ids?: string[]; attachments?: UploadedAttachment[]; trainer_notes: string; updated_at: string;
 }

@@ -6,6 +6,7 @@ coverage
 .env.*
 !.env.example
 .DS_Store
+.netlify
 
 # Python file-processing service runtime data
 server/data/
