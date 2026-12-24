@@ -38,6 +38,7 @@ import {
 } from "./lib/attachments";
 import AttachmentViewer from "./components/AttachmentViewer";
 import SafeQr from "./components/SafeQr";
+import LessonStudio from "./components/LessonStudio";
 
 const KEY_RES = "training-hub:custom-resources:v1",
   KEY_BOOK = "training-hub:bookmarks:v1";
@@ -129,7 +130,7 @@ const blankSession = (): TrainingSession => ({
   trainer_notes: "",
   updated_at: new Date().toISOString(),
 });
-type Mode = "home" | "trainer" | "learner" | "editor" | "present";
+type Mode = "home" | "trainer" | "learner" | "editor" | "present" | "lesson";
 export default function App() {
   const [installEvent, setInstallEvent] = useState<
     | (Event & {
@@ -659,10 +660,20 @@ export default function App() {
                   )}
                 </p>
               </div>
-              <button className="primary" onClick={save}>
-                Save session
-              </button>
+              <div className="inline-actions">
+                <button className="secondary" onClick={() => setMode("lesson")}>
+                  <BookOpen size={16} /> Build lesson ({session.lesson_ids?.length ?? 0})
+                </button>
+                <button className="primary" onClick={save}>Save session</button>
+              </div>
             </div>
+            <section className="lesson-launch panel">
+              <div>
+                <h2>Lesson builder</h2>
+                <p className="muted">Create structured learning content with outcomes, key takeaways, practical activities, a knowledge check, source details and browser read-aloud.</p>
+              </div>
+              <button className="secondary" onClick={() => setMode("lesson")}><BookOpen size={16}/> Open Lesson Studio</button>
+            </section>
             <section className="editor-grid">
               <div className="panel">
                 <h2>{t("সেশনের বিবরণ", "Session details")}</h2>
@@ -841,6 +852,14 @@ export default function App() {
               </div>
             </section>
           </>
+        )}
+        {mode === "lesson" && (
+          <LessonStudio
+            sessionId={session.session_id}
+            sessionTitle={session.title}
+            onBack={() => setMode("editor")}
+            onAttach={(id) => update({ lesson_ids: [...new Set([...(session.lesson_ids ?? []), id])] })}
+          />
         )}
         {mode === "present" && (
           <>
