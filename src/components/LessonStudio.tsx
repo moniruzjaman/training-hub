@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { ArrowLeft, BookOpen, CheckCircle2, Headphones, Plus, Save, Volume2, VolumeX } from "lucide-react";
+import { ArrowLeft, BookOpen, Plus, Save, Volume2, VolumeX } from "lucide-react";
 
 type Lesson = {
   id: string; sessionId: string; title: string; summary: string; language: "bn" | "en";
