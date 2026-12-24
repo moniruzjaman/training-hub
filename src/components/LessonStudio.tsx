@@ -33,6 +33,7 @@ export default function LessonStudio({ sessionId, sessionTitle, onBack, onAttach
   useEffect(() => () => { if ("speechSynthesis" in window) window.speechSynthesis.cancel(); }, []);
   const save = () => {
     if (!lesson.title.trim() || !lesson.body.trim()) { alert("Add a lesson title and learning content before saving."); return; }
+    if (!lesson.takeaways.some(item => item.trim())) { alert("Add at least one key takeaway before saving this lesson."); return; }
     if (lesson.sourceUrl && !/^https?:\/\//i.test(lesson.sourceUrl)) { alert("Use a complete http:// or https:// source URL."); return; }
     const next = [lesson, ...lessons.filter(x => x.id !== lesson.id)];
     setLessons(next); localStorage.setItem(KEY, JSON.stringify(next)); setSelected(lesson.id);
