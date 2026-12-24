@@ -1023,3 +1023,10 @@ footer {
 .knowledge-check-editor h3{margin:0 0 12px}
 @media(max-width:720px){.lesson-layout{grid-template-columns:1fr}.lesson-launch{align-items:flex-start;flex-direction:column}.lesson-launch button{width:100%;justify-content:center}.lesson-view-actions{justify-content:flex-start}.lesson-reader{font-size:15px}}
 @media print{.lesson-list-panel,.lesson-view-actions,.lesson-launch,.lesson-editor-panel>button{display:none!important}.lesson-layout{display:block}.lesson-editor-panel{border:0;padding:0}.lesson-reader{max-width:none}}
+
+
+.shared-lesson{padding:18px;margin:14px 0;border:1px solid #e1e9e2;border-radius:12px;background:#fbfdfb}
+.shared-lesson h3{margin:4px 0 8px}
+.shared-lesson h4{margin:18px 0 6px;color:#315b43}
+.shared-lesson .lesson-body{white-space:pre-wrap;line-height:1.8}
+.shared-lesson a{overflow-wrap:anywhere}
