@@ -864,6 +864,7 @@ export default function App() {
         )}
         {mode === "lesson" && (
           <LessonStudio
+            uiLanguage={lang}
             sessionId={session.session_id}
             sessionTitle={session.title}
             onBack={() => setMode("editor")}
