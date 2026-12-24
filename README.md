@@ -24,6 +24,12 @@ While this service runs, uploaded PDF/PowerPoint files are processed by Python
 
 See [AGENT_INSTRUCTIONS.md](./AGENT_INSTRUCTIONS.md) and [docs/architecture.md](./docs/architecture.md).
 
+## Training Hub 2.0 work in progress
+
+The feature branch `feat/training-hub-2-blueprint-phase1` adds a local-first Lesson Studio connected to session authoring. Trainers can create lessons with learning outcomes, explanatory content, required key takeaways, practical activities, optional multiple-choice knowledge checks, source details, and browser-native read-aloud. Linked lesson content is included in participant session links; local file binaries remain device-local. The feature is under review and is not part of production until merged.
+
+See [Training Hub 2.0 blueprint](./docs/TRAINING_HUB_2.0_BLUEPRINT.md).
+
 ## Current capabilities
 - Create and edit sessions for any subject, with objectives and editable agendas.
 - Attach resources from the catalogue and open Trainer Presentation View.
